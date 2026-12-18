@@ -158,6 +158,12 @@ public class AnimadorPrimeraPersona {
     private Spatial nodoGatillo;
     private Spatial nodoModeloDetalle;
     private Spatial nodoDispositivoC4;
+    private final Spatial[] dedosApoyo = new Spatial[4];
+    private Spatial pulgarApoyo;
+    private float velocidadBalanceo;
+    private float inerciaVertical;
+    private float inerciaLateral;
+    private float faseRespiracionSecundaria;
 
     private static final class TransformacionBase {
         final Vector3f posicion;
@@ -368,6 +374,10 @@ public class AnimadorPrimeraPersona {
         nodoGatillo = buscar(arma, "GatilloArma");
         nodoModeloDetalle = buscarDirecto(arma, "ModeloDetalle");
         nodoDispositivoC4 = buscarDirecto(arma, "DispositivoC4Mano");
+        for (int i = 0; i < dedosApoyo.length; i++) {
+            dedosApoyo[i] = buscar(arma, "DedoApoyo_" + i);
+        }
+        pulgarApoyo = buscar(arma, "PulgarApoyo");
         guardarBaseRecursivo(arma);
     }
 
@@ -444,13 +454,26 @@ public class AnimadorPrimeraPersona {
         float ritmo = agachado ? 7.0f : (corriendo ? 13.4f : 9.1f);
         faseMovimiento += dt * ritmo * (0.25f + intensidadMovimiento) * perfil.cadenciaVisual;
         faseRespiracion += dt * (apuntadoReal ? 1.05f : 1.7f);
+        faseRespiracionSecundaria += dt * (apuntadoReal ? 0.63f : 1.13f);
 
         float escalaLocomocion = perfil.balanceo * (1f - factorApuntado * 0.82f);
-        float bobX = FastMath.cos(faseMovimiento * 0.5f) * 0.012f * intensidadMovimiento * escalaLocomocion;
-        float bobY = -FastMath.abs(FastMath.sin(faseMovimiento)) * 0.0105f * intensidadMovimiento * escalaLocomocion;
-        float bobRoll = FastMath.sin(faseMovimiento * 0.5f) * 0.022f * intensidadMovimiento * escalaLocomocion;
-        float respiracion = moviendose ? 0.18f : 1f;
-        float breathY = FastMath.sin(faseRespiracion) * 0.0028f * respiracion;
+        // Locomoción en dos frecuencias: apoyo del pie + oscilación del torso.
+        // La carrera baja el arma y aumenta la inercia; al apuntar se amortigua.
+        float fasePaso = faseMovimiento;
+        float faseTorso = fasePaso * 0.5f + 0.22f;
+        float carrera = corriendo && moviendose ? 1f : 0f;
+        float bobX = (FastMath.cos(faseTorso) * 0.010f
+                + FastMath.sin(fasePaso) * 0.0035f) * intensidadMovimiento * escalaLocomocion;
+        float bobY = (-FastMath.abs(FastMath.sin(fasePaso)) * 0.0125f
+                - FastMath.abs(FastMath.sin(faseTorso * 2f)) * 0.0025f)
+                * intensidadMovimiento * escalaLocomocion;
+        float bobRoll = (FastMath.sin(faseTorso) * 0.026f
+                + FastMath.sin(fasePaso) * 0.008f) * intensidadMovimiento * escalaLocomocion;
+        float bobPitch = FastMath.sin(fasePaso * 2f + 0.4f) * 0.018f
+                * intensidadMovimiento * escalaLocomocion;
+        float respiracion = moviendose ? 0.16f : 1f;
+        float breathY = (FastMath.sin(faseRespiracion) * 0.0028f
+                + FastMath.sin(faseRespiracionSecundaria) * 0.0011f) * respiracion;
         float breathPitch = FastMath.cos(faseRespiracion) * 0.0038f * respiracion;
 
         Quaternion rotCam = cam.getRotation();
@@ -466,7 +489,15 @@ public class AnimadorPrimeraPersona {
         float deltaPitch = deltaFrente.dot(rotCam.mult(Vector3f.UNIT_Y));
         Vector3f deltaPos = posCam.subtract(posicionCamaraAnterior);
         float strafeVel = dt > 0.0001f ? deltaPos.dot(rotCam.getRotationColumn(0)) / dt : 0f;
+        float forwardVel = dt > 0.0001f ? deltaPos.dot(rotCam.getRotationColumn(2)) / dt : 0f;
+        float verticalVel = dt > 0.0001f ? deltaPos.dot(rotCam.getRotationColumn(1)) / dt : 0f;
         float factorSway = 0.72f + perfil.peso * 0.28f;
+        float inerciaObjetivoX = FastMath.clamp(-strafeVel * 0.0048f, -0.052f, 0.052f);
+        float inerciaObjetivoY = FastMath.clamp(-verticalVel * 0.0035f, -0.026f, 0.026f);
+        inerciaLateral = mezclar(inerciaLateral, inerciaObjetivoX, clamp01(dt * 7.5f));
+        inerciaVertical = mezclar(inerciaVertical, inerciaObjetivoY, clamp01(dt * 8f));
+        velocidadBalanceo = mezclar(velocidadBalanceo,
+                FastMath.clamp(forwardVel * 0.0018f, -0.035f, 0.035f), clamp01(dt * 5.5f));
         swayX = mezclar(swayX, FastMath.clamp(-deltaYaw * 0.40f * factorSway, -0.035f, 0.035f), clamp01(dt * 14f));
         swayY = mezclar(swayY, FastMath.clamp(-deltaPitch * 0.40f * factorSway, -0.032f, 0.032f), clamp01(dt * 14f));
         swayYaw = mezclar(swayYaw, FastMath.clamp(deltaYaw * 0.48f * factorSway, -0.11f, 0.11f), clamp01(dt * 12f));
@@ -520,12 +551,14 @@ public class AnimadorPrimeraPersona {
         float baseX = mezclar(-0.205f, -0.012f, factorApuntado);
         float baseY = mezclar(-0.118f, -0.058f, factorApuntado);
         float baseZ = mezclar(0.405f, 0.285f, factorApuntado);
-        float x = baseX + bobX + swayX;
-        float y = baseY + bobY + breathY + drawY - 0.105f * reloadBody;
-        float z = baseZ + drawZ - retrocesoTraslacion;
-        float pitch = breathPitch + drawPitch - retrocesoPitch + resortePitch + golpeAterrizaje * 0.13f;
-        float yaw = swayYaw + retrocesoYaw;
-        float roll = bobRoll + swayRoll + inclinacionLateral + retrocesoRoll + resorteRoll + drawRoll;
+        float x = baseX + bobX + swayX + inerciaLateral;
+        float y = baseY + bobY + breathY + drawY - 0.105f * reloadBody + inerciaVertical;
+        float z = baseZ + drawZ - retrocesoTraslacion - velocidadBalanceo - 0.030f * carrera;
+        float pitch = breathPitch + bobPitch + drawPitch - retrocesoPitch + resortePitch + golpeAterrizaje * 0.13f
+                + velocidadBalanceo * 0.9f + 0.035f * carrera;
+        float yaw = swayYaw + retrocesoYaw + inerciaLateral * 0.65f;
+        float roll = bobRoll + swayRoll + inclinacionLateral + retrocesoRoll + resorteRoll + drawRoll
+                + inerciaLateral * 0.42f;
         y -= golpeAterrizaje * 0.026f;
         pitch += retrocesoPitch * 0.04f;
 
@@ -626,6 +659,24 @@ public class AnimadorPrimeraPersona {
                         -0.44f * extraer + 0.22f * insertar));
         aplicarParte(nodoGatillo, Vector3f.ZERO,
                 new Quaternion().fromAngles(-0.08f * (impulsoCerrojo > 0f ? impulsoCerrojo : 0f), 0f, 0f));
+
+        // Los dedos ya no son una única pieza rígida: se flexionan por separado
+        // al soltar, buscar, encajar y asegurar el cargador.
+        float abrirMano = clamp01(extraer * 1.10f + insertar * 0.22f);
+        float cerrarMano = clamp01(insertar * 0.82f + accionar * 0.45f);
+        for (int i = 0; i < dedosApoyo.length; i++) {
+            float dedoPeso = 0.72f + i * 0.085f;
+            float curl = FastMath.clamp(0.10f + abrirMano * 0.10f
+                    + cerrarMano * 0.62f * dedoPeso, 0f, 0.82f);
+            aplicarParte(dedosApoyo[i], Vector3f.ZERO,
+                    new Quaternion().fromAngles(-curl, 0f, (i - 1.5f) * 0.025f * abrirMano));
+        }
+        if (pulgarApoyo != null) {
+            float pinza = clamp01(extraer * 0.25f + insertar * 0.95f);
+            aplicarParte(pulgarApoyo, Vector3f.ZERO,
+                    new Quaternion().fromAngles(-0.22f - pinza * 0.42f,
+                            0.12f + pinza * 0.26f, -0.24f - pinza * 0.30f));
+        }
         if (nodoHoja != null && perfil.tipo == TIPO_CUCHILLO && tiempoAtaqueCuchillo > 0f) {
             float p = 1f - tiempoAtaqueCuchillo / duracionAtaqueCuchillo;
             float giro = campana(p, 0.62f, 0.98f) * (ataqueFuerteCuchillo ? 1.4f : 0.95f);
