@@ -1097,7 +1097,29 @@ public final class ModelosDetallados {
         mano.attachChild(caja(am, "DorsoMano", Vector3f.ZERO, new Vector3f(0.028f, 0.012f, 0.034f), "tela", guante, 12f));
         mano.attachChild(caja(am, "NudillosMano", new Vector3f(0f, 0.010f, 0.022f), new Vector3f(0.026f, 0.006f, 0.008f), "polimero", guante.mult(1.25f), 22f));
         mano.attachChild(caja(am, "MunecaMano", new Vector3f(0f, -0.003f, -0.048f), new Vector3f(0.024f, 0.015f, 0.024f), "tela", guante.mult(0.82f), 12f));
-        mano.attachChild(caja(am, "AntebrazoFP", new Vector3f(0f, -0.012f, -0.145f), new Vector3f(0.031f, 0.024f, 0.082f), "tela", manga, 14f));
+        // Brazo de primera persona articulado: la muñeca, el antebrazo,
+        // el codo y el brazo superior tienen pivotes independientes.
+        // Las piezas se solapan ligeramente para evitar huecos al flexionar.
+        mano.attachChild(caja(am, "AntebrazoFP", new Vector3f(0f, -0.012f, -0.112f),
+                new Vector3f(0.030f, 0.025f, 0.073f), "tela", manga, 14f));
+        mano.attachChild(caja(am, "RefuerzoAntebrazoFP", new Vector3f(0f, -0.004f, -0.178f),
+                new Vector3f(0.027f, 0.022f, 0.035f), "tela", manga.mult(0.92f), 14f));
+        Node codo = new Node("CodoApoyoFP");
+        codo.setLocalTranslation(0f, -0.010f, -0.222f);
+        codo.attachChild(new Geometry("ArticulacionCodoFP", new Sphere(10, 10, 0.026f)));
+        Geometry codoMat = (Geometry) codo.getChild("ArticulacionCodoFP");
+        codoMat.setMaterial(obtenerMaterialDetallado(am, "tela", manga, 14f));
+        codo.attachChild(caja(am, "BrazoSuperiorFP", new Vector3f(0f, -0.004f, -0.074f),
+                new Vector3f(0.034f, 0.030f, 0.078f), "tela", manga, 14f));
+        Node hombro = new Node("HombroApoyoFP");
+        hombro.setLocalTranslation(0f, 0.002f, -0.151f);
+        hombro.attachChild(new Geometry("ArticulacionHombroFP", new Sphere(12, 12, 0.038f)));
+        Geometry hombroMat = (Geometry) hombro.getChild("ArticulacionHombroFP");
+        hombroMat.setMaterial(obtenerMaterialDetallado(am, "tela", manga, 14f));
+        hombro.attachChild(caja(am, "ManguitoHombroFP", new Vector3f(0f, 0f, -0.040f),
+                new Vector3f(0.039f, 0.034f, 0.048f), "tela", manga.mult(0.96f), 14f));
+        codo.attachChild(hombro);
+        mano.attachChild(codo);
         mano.attachChild(caja(am, "CorreaRelojFP", new Vector3f(0f, 0.013f, -0.072f), new Vector3f(0.025f, 0.004f, 0.012f), "polimero", new ColorRGBA(0.10f, 0.12f, 0.15f, 1f), 26f));
 
         // Cada dedo tiene su propio pivote en el nudillo. El animador puede
@@ -1130,6 +1152,50 @@ public final class ModelosDetallados {
         mano.attachChild(pulgar);
 
         root.attachChild(mano);
+        // En armas largas la mano derecha permanece en la empuñadura mientras
+        // la izquierda manipula el guardamanos/cargador. No se crea en pistolas
+        // ni en las duales, donde cada arma ya tiene su propia mano.
+        if (pos.z > 0.05f && root.getChild("ManoFuerteArma") == null) {
+            adjuntarManoFuerte(am, root, guante, manga);
+        }
+    }
+
+    private static void adjuntarManoFuerte(AssetManager am, Node root, ColorRGBA guante, ColorRGBA manga) {
+        Node brazo = new Node("ManoFuerteArma");
+        brazo.setLocalTranslation(0.006f, -0.038f, -0.025f);
+        brazo.setLocalRotation(new Quaternion().fromAngles(0.16f, 0.02f, -0.08f));
+        brazo.attachChild(caja(am, "PalmaManoFuerte", Vector3f.ZERO,
+                new Vector3f(0.027f, 0.013f, 0.033f), "tela", guante, 12f));
+        brazo.attachChild(caja(am, "NudillosManoFuerte", new Vector3f(0f, 0.010f, 0.022f),
+                new Vector3f(0.026f, 0.006f, 0.009f), "polimero", guante.mult(1.2f), 20f));
+        for (int i = 0; i < 4; i++) {
+            float x = -0.019f + i * 0.0125f;
+            Node dedo = new Node("DedoFuerte_" + i);
+            dedo.setLocalTranslation(x, -0.004f, 0.040f);
+            dedo.attachChild(caja(am, "FalangeFuerte_" + i, new Vector3f(0f, 0f, 0.010f),
+                    new Vector3f(0.0052f, 0.0052f, 0.012f), "polimero", guante.mult(1.08f), 16f));
+            dedo.setLocalRotation(new Quaternion().fromAngles(-0.55f, 0f, 0f));
+            brazo.attachChild(dedo);
+        }
+        Node pulgar = new Node("PulgarFuerte");
+        pulgar.setLocalTranslation(0.029f, 0.001f, 0.005f);
+        pulgar.setLocalRotation(new Quaternion().fromAngles(-0.28f, -0.18f, 0.42f));
+        pulgar.attachChild(caja(am, "FalangePulgarFuerte", Vector3f.ZERO,
+                new Vector3f(0.007f, 0.006f, 0.019f), "polimero", guante, 16f));
+        brazo.attachChild(pulgar);
+        brazo.attachChild(caja(am, "MunecaFuerteFP", new Vector3f(0f, -0.003f, -0.052f),
+                new Vector3f(0.024f, 0.015f, 0.025f), "tela", guante.mult(0.82f), 12f));
+        brazo.attachChild(caja(am, "AntebrazoFuerteFP", new Vector3f(0f, -0.010f, -0.130f),
+                new Vector3f(0.030f, 0.024f, 0.083f), "tela", manga, 14f));
+        Node codo = new Node("CodoFuerteFP");
+        codo.setLocalTranslation(0f, -0.010f, -0.220f);
+        codo.attachChild(new Geometry("ArticulacionCodoFuerteFP", new Sphere(10, 10, 0.026f)));
+        ((Geometry) codo.getChild("ArticulacionCodoFuerteFP")).setMaterial(
+                obtenerMaterialDetallado(am, "tela", manga, 14f));
+        codo.attachChild(caja(am, "BrazoSuperiorFuerteFP", new Vector3f(0f, -0.004f, -0.074f),
+                new Vector3f(0.034f, 0.030f, 0.078f), "tela", manga, 14f));
+        brazo.attachChild(codo);
+        root.attachChild(brazo);
     }
 
     private static Geometry crearCargadorCurvo(
