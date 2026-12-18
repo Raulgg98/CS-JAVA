@@ -203,6 +203,13 @@ public class AnimadorPrimeraPersona {
             perfil = PERFIL_RIFLE;
         }
 
+        // El modelo se reconstruye dentro del mismo nodo raíz al cambiar de arma.
+        // Invalidar la caché obliga a localizar las piezas del nuevo modelo.
+        armaVinculada = null;
+        transformacionesBase.clear();
+        nodoCargador = nodoCorredera = nodoCerrojo = nodoPalanca = null;
+        nodoHoja = nodoManoApoyo = nodoGatillo = null;
+        nodoModeloDetalle = nodoDispositivoC4 = null;
         resetearEstados();
     }
 
@@ -607,9 +614,16 @@ public class AnimadorPrimeraPersona {
                 -0.018f * cargadorFuera);
         Quaternion giroCargador = new Quaternion().fromAngles(0.16f * cargadorFuera, 0f, -0.12f * cargadorFuera);
         aplicarParte(nodoCargador, cargadorOffset, giroCargador);
+        // La mano de apoyo abandona el guardamanos, busca el brocal,
+        // acompaña el cargador y vuelve a cerrar el agarre al terminar.
         aplicarParte(nodoManoApoyo,
-                new Vector3f(0f, -0.085f * extraer + 0.045f * insertar, -0.035f * extraer + 0.035f * accionar),
-                new Quaternion().fromAngles(0.18f * extraer, 0f, -0.32f * extraer + 0.18f * insertar));
+                new Vector3f(0.010f * (extraer + insertar),
+                        -0.112f * extraer + 0.030f * insertar,
+                        -0.028f * extraer + 0.030f * accionar),
+                new Quaternion().fromAngles(
+                        0.28f * extraer - 0.10f * insertar,
+                        0.05f * (extraer + insertar),
+                        -0.44f * extraer + 0.22f * insertar));
         aplicarParte(nodoGatillo, Vector3f.ZERO,
                 new Quaternion().fromAngles(-0.08f * (impulsoCerrojo > 0f ? impulsoCerrojo : 0f), 0f, 0f));
         if (nodoHoja != null && perfil.tipo == TIPO_CUCHILLO && tiempoAtaqueCuchillo > 0f) {
