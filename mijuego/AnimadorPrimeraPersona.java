@@ -159,7 +159,9 @@ public class AnimadorPrimeraPersona {
     private Spatial nodoHombroApoyo;
     private Spatial nodoCodoFuerte;
     private Spatial nodoManoFuerte;
+    private Spatial nodoDedoGatilloFuerte;
     private Spatial nodoGatillo;
+    private float impulsoGatillo;
     private Spatial nodoModeloDetalle;
     private Spatial nodoDispositivoC4;
     private final Spatial[] dedosApoyo = new Spatial[4];
@@ -221,6 +223,8 @@ public class AnimadorPrimeraPersona {
         nodoCargador = nodoCorredera = nodoCerrojo = nodoPalanca = null;
         nodoHoja = nodoManoApoyo = nodoGatillo = null;
         nodoCodoApoyo = nodoHombroApoyo = nodoCodoFuerte = nodoManoFuerte = null;
+        nodoDedoGatilloFuerte = null;
+        impulsoGatillo = 0f;
         nodoModeloDetalle = nodoDispositivoC4 = null;
         resetearEstados();
     }
@@ -311,6 +315,7 @@ public class AnimadorPrimeraPersona {
         if (tiempoDesdeDisparo > 0.22f) rachaDisparos = 0;
         rachaDisparos = Math.min(rachaDisparos + 1, 8);
         tiempoDesdeDisparo = 0f;
+        impulsoGatillo = 1f;
 
         float fuerza = FastMath.clamp(fuerzaRetroceso, 0.15f, 2.2f);
         float[] estilo = indiceArmaActual >= 0 && indiceArmaActual < ESTILOS_DISPARO.length
@@ -381,6 +386,7 @@ public class AnimadorPrimeraPersona {
         nodoHombroApoyo = buscar(arma, "HombroApoyoFP");
         nodoCodoFuerte = buscar(arma, "CodoFuerteFP");
         nodoManoFuerte = buscar(arma, "ManoFuerteArma");
+        nodoDedoGatilloFuerte = buscar(arma, "DedoFuerte_3");
         nodoGatillo = buscar(arma, "GatilloArma");
         nodoModeloDetalle = buscarDirecto(arma, "ModeloDetalle");
         nodoDispositivoC4 = buscarDirecto(arma, "DispositivoC4Mano");
@@ -448,6 +454,7 @@ public class AnimadorPrimeraPersona {
         tiempoLanzamientoGranada = Math.max(0f, tiempoLanzamientoGranada - dt);
         golpeAterrizaje = Math.max(0f, golpeAterrizaje - dt * 3.8f);
         impulsoCerrojo = Math.max(0f, impulsoCerrojo - dt * 5.2f);
+        impulsoGatillo = Math.max(0f, impulsoGatillo - dt * 13f);
         actualizarResortes(dt);
 
         float recuperacion = perfil.recuperacion;
@@ -665,13 +672,15 @@ public class AnimadorPrimeraPersona {
         // La mano de apoyo abandona el guardamanos, busca el brocal,
         // acompaña el cargador y vuelve a cerrar el agarre al terminar.
         aplicarParte(nodoManoApoyo,
-                new Vector3f(0.010f * (extraer + insertar) - 0.018f * inspeccionAlcanceMano,
-                        -0.112f * extraer + 0.030f * insertar + 0.018f * FastMath.sin(faseRespiracion) * (1f - intensidadMovimiento),
-                        -0.028f * extraer + 0.030f * accionar + 0.012f * inspeccionAlcanceMano),
+                new Vector3f(0.014f * (extraer + insertar) - 0.018f * inspeccionAlcanceMano,
+                        -0.070f * extraer - 0.034f * insertar
+                                + 0.012f * FastMath.sin(faseRespiracion) * (1f - intensidadMovimiento),
+                        -0.108f * extraer - 0.082f * insertar
+                                + 0.018f * accionar + 0.012f * inspeccionAlcanceMano),
                 new Quaternion().fromAngles(
-                        0.28f * extraer - 0.10f * insertar + inspeccionGiroMano,
-                        0.05f * (extraer + insertar),
-                        -0.44f * extraer + 0.22f * insertar - inspeccionGiroMano * 0.65f));
+                        0.52f * extraer + 0.24f * insertar + inspeccionGiroMano,
+                        0.10f * (extraer + insertar),
+                        -0.26f * extraer + 0.18f * insertar - inspeccionGiroMano * 0.65f));
         aplicarParte(nodoCodoApoyo, Vector3f.ZERO,
                 new Quaternion().fromAngles(
                         0.34f * extraer - 0.20f * insertar + 0.08f * accionar
@@ -684,8 +693,11 @@ public class AnimadorPrimeraPersona {
                         -0.08f * extraer + 0.04f * insertar,
                         0.06f * extraer - 0.04f * insertar));
         aplicarParte(nodoCodoFuerte, Vector3f.ZERO,
-                new Quaternion().fromAngles(0.035f * carrera + 0.025f * FastMath.sin(faseMovimiento) * intensidadMovimiento,
-                        0f, -0.025f * intensidadMovimiento));
+                new Quaternion().fromAngles(0.035f * carrera + 0.025f * FastMath.sin(faseMovimiento) * intensidadMovimiento
+                        + 0.10f * retrocesoPitch,
+                        0f, -0.025f * intensidadMovimiento + 0.045f * retrocesoRoll));
+        aplicarParte(nodoDedoGatilloFuerte, Vector3f.ZERO,
+                new Quaternion().fromAngles(-0.22f * impulsoGatillo, 0f, 0f));
         aplicarParte(nodoGatillo, Vector3f.ZERO,
                 new Quaternion().fromAngles(-0.08f * (impulsoCerrojo > 0f ? impulsoCerrojo : 0f), 0f, 0f));
 
