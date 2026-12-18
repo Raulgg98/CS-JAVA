@@ -159,6 +159,7 @@ public class AnimadorPrimeraPersona {
     private Spatial nodoModeloDetalle;
     private Spatial nodoDispositivoC4;
     private final Spatial[] dedosApoyo = new Spatial[4];
+    private final Spatial[] falangesDistalesApoyo = new Spatial[4];
     private Spatial pulgarApoyo;
     private float velocidadBalanceo;
     private float inerciaVertical;
@@ -376,6 +377,7 @@ public class AnimadorPrimeraPersona {
         nodoDispositivoC4 = buscarDirecto(arma, "DispositivoC4Mano");
         for (int i = 0; i < dedosApoyo.length; i++) {
             dedosApoyo[i] = buscar(arma, "DedoApoyo_" + i);
+            falangesDistalesApoyo[i] = buscar(arma, "DedoApoyoDistal_" + i);
         }
         pulgarApoyo = buscar(arma, "PulgarApoyo");
         guardarBaseRecursivo(arma);
@@ -562,6 +564,8 @@ public class AnimadorPrimeraPersona {
         y -= golpeAterrizaje * 0.026f;
         pitch += retrocesoPitch * 0.04f;
 
+        float inspeccionAlcanceMano = 0f;
+        float inspeccionGiroMano = 0f;
         if (inspeccionando && !recargando && factorApuntado < 0.08f && !interactuandoBomba
                 && tiempoAtaqueCuchillo <= 0f) {
             tiempoInspeccion += dt;
@@ -575,6 +579,8 @@ public class AnimadorPrimeraPersona {
                 float marco = entrada * salida;
                 float faseA = campana(p, 0.16f, 0.48f);
                 float faseB = campana(p, 0.46f, 0.78f);
+                inspeccionAlcanceMano = faseA * 0.75f - faseB * 0.35f;
+                inspeccionGiroMano = faseA * 0.30f - faseB * 0.22f;
                 float signo = varianteInspeccion == 0 ? 1f : -1f;
                 x += -0.065f * marco + 0.035f * (faseA - faseB) * signo;
                 y += 0.055f * marco + 0.018f * faseB;
@@ -650,13 +656,13 @@ public class AnimadorPrimeraPersona {
         // La mano de apoyo abandona el guardamanos, busca el brocal,
         // acompaña el cargador y vuelve a cerrar el agarre al terminar.
         aplicarParte(nodoManoApoyo,
-                new Vector3f(0.010f * (extraer + insertar),
-                        -0.112f * extraer + 0.030f * insertar,
-                        -0.028f * extraer + 0.030f * accionar),
+                new Vector3f(0.010f * (extraer + insertar) - 0.018f * inspeccionAlcanceMano,
+                        -0.112f * extraer + 0.030f * insertar + 0.018f * FastMath.sin(faseRespiracion) * (1f - intensidadMovimiento),
+                        -0.028f * extraer + 0.030f * accionar + 0.012f * inspeccionAlcanceMano),
                 new Quaternion().fromAngles(
-                        0.28f * extraer - 0.10f * insertar,
+                        0.28f * extraer - 0.10f * insertar + inspeccionGiroMano,
                         0.05f * (extraer + insertar),
-                        -0.44f * extraer + 0.22f * insertar));
+                        -0.44f * extraer + 0.22f * insertar - inspeccionGiroMano * 0.65f));
         aplicarParte(nodoGatillo, Vector3f.ZERO,
                 new Quaternion().fromAngles(-0.08f * (impulsoCerrojo > 0f ? impulsoCerrojo : 0f), 0f, 0f));
 
@@ -670,6 +676,9 @@ public class AnimadorPrimeraPersona {
                     + cerrarMano * 0.62f * dedoPeso, 0f, 0.82f);
             aplicarParte(dedosApoyo[i], Vector3f.ZERO,
                     new Quaternion().fromAngles(-curl, 0f, (i - 1.5f) * 0.025f * abrirMano));
+            float distalCurl = 0.18f + curl * 0.72f;
+            aplicarParte(falangesDistalesApoyo[i], Vector3f.ZERO,
+                    new Quaternion().fromAngles(-distalCurl, 0f, 0f));
         }
         if (pulgarApoyo != null) {
             float pinza = clamp01(extraer * 0.25f + insertar * 0.95f);
