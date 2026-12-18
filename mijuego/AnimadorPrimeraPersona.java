@@ -490,8 +490,7 @@ public class AnimadorPrimeraPersona {
             // Las escopetas se alimentan por cartuchos: la mano vuelve al
             // guardamanos en pulsos repetidos, no en un único cambio de cargador.
             float faseCartuchos = tramo(reload, 0.20f, 0.88f);
-            float pulsoCartucho = FastMath.max(0f,
-                    FastMath.sin(faseCartuchos * FastMath.PI * 6f));
+            float pulsoCartucho = FastMath.max(0f, FastMath.sin(faseCartuchos * FastMath.PI * 6f));
             float envolventeCartuchos = campana(reload, 0.18f, 0.92f);
             extraer = 0f;
             insertar = pulsoCartucho * envolventeCartuchos;
