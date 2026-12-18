@@ -20,11 +20,73 @@ public class AnimadorPersonajes3D {
         float pulsoDano = 0f;
         float progresoMuerte = 0f;
         boolean estabaVivo = true;
+        Node nodoRemoto;
+        final Vector3f posicionObjetivo = new Vector3f();
+        final Vector3f posicionSuave = new Vector3f();
+        float rotacionObjetivo = 0f;
+        float rotacionSuave = 0f;
+        boolean remotoInicializado = false;
+        boolean estaVivoRemoto = true;
+        boolean disparandoRemoto = false;
+        boolean agachadoRemoto = false;
         final Map<String, Vector3f> posBaseHijos = new HashMap<String, Vector3f>();
         final Map<String, Quaternion> rotBaseHijos = new HashMap<String, Quaternion>();
     }
 
     private final Map<String, EstadoEntidad> estados = new HashMap<String, EstadoEntidad>();
+
+    /**
+     * Guarda el último estado recibido por red. La representación visual se
+     * interpola después desde el hilo de renderizado, no desde cada paquete.
+     */
+    public void recibirEstadoRemoto(String clave, Node nodo, Vector3f posicion,
+            float rotacionY, boolean estaVivo, boolean disparando, boolean agachado) {
+        if (nodo == null || posicion == null) return;
+
+        EstadoEntidad st = estados.get(clave);
+        if (st == null) {
+            st = new EstadoEntidad();
+            estados.put(clave, st);
+        }
+
+        st.nodoRemoto = nodo;
+        st.posicionObjetivo.set(posicion);
+        st.rotacionObjetivo = rotacionY;
+        st.estaVivoRemoto = estaVivo;
+        st.disparandoRemoto = disparando;
+        st.agachadoRemoto = agachado;
+
+        if (!st.remotoInicializado) {
+            st.posicionSuave.set(posicion);
+            st.rotacionSuave = rotacionY;
+            st.remotoInicializado = true;
+        }
+    }
+
+    /**
+     * Avanza la interpolación a cada fotograma. El suavizado exponencial hace
+     * que el resultado sea estable tanto a 30 como a 60/144 FPS.
+     */
+    public void actualizarRemotos(float tpf) {
+        float dt = FastMath.clamp(tpf, 0f, 0.1f);
+        if (dt <= 0f) return;
+
+        float alpha = 1f - (float) Math.exp(-dt * 16f);
+        for (Map.Entry<String, EstadoEntidad> entry : estados.entrySet()) {
+            EstadoEntidad st = entry.getValue();
+            if (st.nodoRemoto == null || !st.remotoInicializado) continue;
+
+            st.posicionSuave.interpolateLocal(st.posicionObjetivo, alpha);
+            float diferenciaYaw = FastMath.atan2(
+                    FastMath.sin(st.rotacionObjetivo - st.rotacionSuave),
+                    FastMath.cos(st.rotacionObjetivo - st.rotacionSuave));
+            st.rotacionSuave += diferenciaYaw * alpha;
+
+            actualizarEntidad(dt, entry.getKey(), st.nodoRemoto,
+                    st.posicionSuave, st.rotacionSuave,
+                    st.estaVivoRemoto, st.disparandoRemoto, st.agachadoRemoto);
+        }
+    }
 
     public void limpiarTodo() {
         estados.clear();
