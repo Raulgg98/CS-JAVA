@@ -1088,7 +1088,8 @@ public final class ModelosDetallados {
     }
 
     private static void adjuntarMano(AssetManager am, Node root, Vector3f pos, Vector3f rotEuler, ColorRGBA guante) {
-        Node mano = new Node("ManoTactica");
+        // Nombre estable consumido por AnimadorPrimeraPersona para la recarga.
+        Node mano = new Node("ManoApoyoArma");
         mano.setLocalTranslation(pos);
         mano.setLocalRotation(new Quaternion().fromAngles(rotEuler.x, rotEuler.y, rotEuler.z));
 
