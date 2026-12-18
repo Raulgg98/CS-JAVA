@@ -107,6 +107,33 @@ public class AnimadorPrimeraPersona {
     private float resorteRoll;
     private float impulsoCerrojo;
     private float golpeAterrizaje;
+    private float tiempoDesdeDisparo = 1f;
+    private int rachaDisparos;
+
+    // Ajustes por arma (índice de Arsenal): elevación, deriva lateral,
+    // torsión y respuesta del muelle.
+    private static final float[][] ESTILOS_DISPARO = {
+        // Glock, USP-S, P250, Dual Berettas, Tec-9, Five-SeveN, CZ75, Deagle
+        {0.82f, 0.30f, 0.78f, 0.86f}, {0.70f, 0.18f, 0.62f, 0.78f},
+        {0.90f, 0.24f, 0.72f, 0.92f}, {0.62f, 0.62f, 1.18f, 0.72f},
+        {0.88f, 0.52f, 1.12f, 0.94f}, {0.84f, 0.16f, 0.60f, 0.88f},
+        {0.76f, 0.42f, 0.92f, 0.82f}, {1.52f, 0.72f, 1.38f, 1.46f},
+        // MAC-10, UMP-45, MP9, MP7, MP5-SD, Bizon, Nova, MAG-7,
+        // Sawed-Off, XM1014, P90, Negev
+        {0.72f, 0.78f, 1.20f, 0.78f}, {0.94f, 0.32f, 0.78f, 0.98f},
+        {0.66f, 0.54f, 0.96f, 0.76f}, {0.68f, 0.28f, 0.72f, 0.78f},
+        {0.58f, 0.20f, 0.58f, 0.70f}, {0.70f, 0.86f, 1.28f, 0.82f},
+        {1.42f, 0.42f, 1.12f, 1.38f}, {1.58f, 0.58f, 1.32f, 1.48f},
+        {1.72f, 0.82f, 1.55f, 1.62f}, {1.22f, 0.48f, 1.16f, 1.20f},
+        {0.62f, 0.24f, 0.68f, 0.74f}, {0.64f, 0.62f, 1.08f, 0.82f},
+        // Galil, FAMAS, AK-47, M4A1-S, M4A4, SG 553, AUG
+        {1.02f, 0.46f, 1.02f, 1.04f}, {0.86f, 0.30f, 0.82f, 0.92f},
+        {1.30f, 0.74f, 1.32f, 1.30f}, {0.82f, 0.22f, 0.68f, 0.90f},
+        {0.88f, 0.28f, 0.76f, 0.94f}, {1.04f, 0.38f, 0.96f, 1.08f},
+        {0.90f, 0.24f, 0.72f, 0.96f},
+        // SSG 08, AWP
+        {1.34f, 0.26f, 0.88f, 1.34f}, {1.78f, 0.48f, 1.18f, 1.72f}
+    };
 
     private float faseMovimiento;
     private float faseRespiracion;
@@ -214,6 +241,8 @@ public class AnimadorPrimeraPersona {
         swayX = swayY = swayYaw = swayRoll = inclinacionLateral = 0f;
         tiempoAtaqueCuchillo = 0f;
         tiempoLanzamientoGranada = 0f;
+        tiempoDesdeDisparo = 1f;
+        rachaDisparos = 0;
         comboCuchillo = 0;
         camaraInicializada = false;
     }
@@ -257,16 +286,39 @@ public class AnimadorPrimeraPersona {
     public void registrarDisparo(float fuerzaRetroceso) {
         inspeccionando = false;
         tiempoInspeccion = 0f;
+
+        // Una pausa corta reinicia el patrón; las automáticas acumulan una
+        // subida progresiva durante la ráfaga, distinta en cada arma.
+        if (tiempoDesdeDisparo > 0.22f) rachaDisparos = 0;
+        rachaDisparos = Math.min(rachaDisparos + 1, 8);
+        tiempoDesdeDisparo = 0f;
+
         float fuerza = FastMath.clamp(fuerzaRetroceso, 0.15f, 2.2f);
-        float escala = perfil.retroceso * fuerza;
-        retrocesoTraslacion = Math.min(0.19f, retrocesoTraslacion + 0.046f * escala);
-        retrocesoPitch = Math.min(0.34f, retrocesoPitch + 0.072f * escala);
-        float lateral = (FastMath.nextRandomFloat() - 0.5f) * 0.028f * escala;
-        retrocesoYaw = FastMath.clamp(retrocesoYaw + lateral, -0.075f, 0.075f);
-        retrocesoRoll = FastMath.clamp(retrocesoRoll - lateral * 1.25f, -0.09f, 0.09f);
-        velocidadResortePitch += (0.9f + fuerza * 0.55f) * perfil.peso;
-        velocidadResorteRoll += lateral * 8f;
-        if (perfil.cerrojo) impulsoCerrojo = Math.min(1f, impulsoCerrojo + 0.82f * fuerza);
+        float[] estilo = indiceArmaActual >= 0 && indiceArmaActual < ESTILOS_DISPARO.length
+                ? ESTILOS_DISPARO[indiceArmaActual] : null;
+        float elevacion = estilo != null ? estilo[0] : 1f;
+        float deriva = estilo != null ? estilo[1] : 0.35f;
+        float torsion = estilo != null ? estilo[2] : 1f;
+        float respuestaMuelle = estilo != null ? estilo[3] : 1f;
+
+        float acumulacion = (perfil.tipo == TIPO_SUBFUSIL_ESCOPETA || perfil.tipo == TIPO_RIFLE)
+                ? 1f + Math.min(rachaDisparos - 1, 5) * 0.055f : 1f;
+        float escala = perfil.retroceso * fuerza * elevacion * acumulacion;
+        retrocesoTraslacion = Math.min(0.22f, retrocesoTraslacion + 0.046f * escala);
+        retrocesoPitch = Math.min(0.39f, retrocesoPitch + 0.072f * escala);
+
+        float lateralAleatorio = (FastMath.nextRandomFloat() - 0.5f) * 0.028f * escala;
+        float lateralDirigido = (FastMath.nextRandomFloat() - 0.5f) * 0.018f * deriva * escala;
+        float lateral = lateralAleatorio + lateralDirigido;
+        retrocesoYaw = FastMath.clamp(retrocesoYaw + lateral, -0.085f, 0.085f);
+        retrocesoRoll = FastMath.clamp(retrocesoRoll - lateral * (1.05f + torsion * 0.32f),
+                -0.11f, 0.11f);
+
+        velocidadResortePitch += (0.9f + fuerza * 0.55f) * perfil.peso * respuestaMuelle;
+        velocidadResorteRoll += lateral * 8f * torsion;
+        if (perfil.cerrojo) {
+            impulsoCerrojo = Math.min(1f, impulsoCerrojo + 0.82f * fuerza * elevacion);
+        }
     }
 
     public void registrarLanzamientoGranada() {
@@ -359,6 +411,8 @@ public class AnimadorPrimeraPersona {
         if (armaVinculada != nodoArma) vincularArma(nodoArma);
 
         float dt = FastMath.clamp(tpf, 0f, MAX_DT);
+        tiempoDesdeDisparo += dt;
+        if (tiempoDesdeDisparo > 0.22f) rachaDisparos = 0;
         tiempoDesenfunde = Math.max(0f, tiempoDesenfunde - dt);
         tiempoAtaqueCuchillo = Math.max(0f, tiempoAtaqueCuchillo - dt);
         tiempoLanzamientoGranada = Math.max(0f, tiempoLanzamientoGranada - dt);
