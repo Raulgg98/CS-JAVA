@@ -2512,6 +2512,9 @@ public class Juego3D extends SimpleApplication implements ActionListener, Analog
                     seleccionarSiguienteGranadaDisponible();
                 }
                 reconstruirModeloArmaActual();
+                if (animadorArma != null) {
+                    animadorArma.registrarLanzamientoGranada();
+                }
                 actualizarMunicionHUD();
             }
         }
