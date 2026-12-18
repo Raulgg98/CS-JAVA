@@ -3502,8 +3502,10 @@ public class Juego3D extends SimpleApplication implements ActionListener, Analog
         }
 
         if (animadorArma != null) {
+            // El temporizador cuenta hacia atrás; el animador necesita progreso 0 -> 1.
             float ratioRecarga = (recargando && armaActual >= 0 && armaActual < Arsenal.ARSENAL.length)
-                    ? (tiempoRecarga / Arsenal.ARSENAL[armaActual].tiempoRecarga) : 0f;
+                    ? FastMath.clamp(1f - tiempoRecarga / Arsenal.ARSENAL[armaActual].tiempoRecarga, 0f, 1f)
+                    : 0f;
 
             float duracionBomba = gestorRondas.isBombaPlantada()
                     ? (tieneKitDefuse ? ConstantesJuego.TIEMPO_DESACTIVAR_C4 * 0.5f : ConstantesJuego.TIEMPO_DESACTIVAR_C4)
