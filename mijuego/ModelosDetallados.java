@@ -1100,16 +1100,33 @@ public final class ModelosDetallados {
         mano.attachChild(caja(am, "AntebrazoFP", new Vector3f(0f, -0.012f, -0.145f), new Vector3f(0.031f, 0.024f, 0.082f), "tela", manga, 14f));
         mano.attachChild(caja(am, "CorreaRelojFP", new Vector3f(0f, 0.013f, -0.072f), new Vector3f(0.025f, 0.004f, 0.012f), "polimero", new ColorRGBA(0.10f, 0.12f, 0.15f, 1f), 26f));
 
-        float[] zDedos = {0.038f, 0.042f, 0.039f, 0.033f};
+        // Cada dedo tiene su propio pivote en el nudillo. El animador puede
+        // abrir la mano para alcanzar el cargador y cerrar la pinza al insertarlo.
         float[] xDedos = {-0.019f, -0.006f, 0.007f, 0.019f};
+        float[] zDedos = {0.038f, 0.042f, 0.039f, 0.033f};
         for (int i = 0; i < 4; i++) {
-            Geometry dedo = caja(am, "Dedo_" + i, new Vector3f(xDedos[i], -0.008f, zDedos[i]), new Vector3f(0.0055f, 0.0055f, 0.014f), "polimero", guante.mult(1.10f), 16f);
-            dedo.setLocalRotation(new Quaternion().fromAngleAxis(0.45f, Vector3f.UNIT_X));
+            Node dedo = new Node("DedoApoyo_" + i);
+            dedo.setLocalTranslation(xDedos[i], -0.008f, zDedos[i]);
+            Geometry falange = caja(am, "Falange_" + i,
+                    new Vector3f(0f, 0f, 0.009f),
+                    new Vector3f(0.0055f, 0.0055f, 0.010f),
+                    "polimero", guante.mult(1.10f), 16f);
+            Node articulacion = new Node("ArticulacionDedo_" + i);
+            articulacion.setLocalTranslation(0f, 0f, 0.018f);
+            articulacion.attachChild(caja(am, "FalangeDistal_" + i,
+                    new Vector3f(0f, 0f, 0.006f),
+                    new Vector3f(0.0048f, 0.0048f, 0.007f),
+                    "polimero", guante.mult(1.08f), 16f));
+            dedo.attachChild(falange);
+            dedo.attachChild(articulacion);
             mano.attachChild(dedo);
         }
 
-        Geometry pulgar = caja(am, "PulgarMano", new Vector3f(-0.030f, 0.002f, 0.010f), new Vector3f(0.0065f, 0.0065f, 0.018f), "polimero", guante.mult(1.12f), 16f);
+        Node pulgar = new Node("PulgarApoyo");
+        pulgar.setLocalTranslation(-0.030f, 0.002f, 0.010f);
         pulgar.setLocalRotation(new Quaternion().fromAngles(0.2f, 0.45f, -0.35f));
+        pulgar.attachChild(caja(am, "PulgarMano", Vector3f.ZERO,
+                new Vector3f(0.0065f, 0.0065f, 0.018f), "polimero", guante.mult(1.12f), 16f));
         mano.attachChild(pulgar);
 
         root.attachChild(mano);
