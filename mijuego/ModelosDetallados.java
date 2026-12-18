@@ -1111,7 +1111,7 @@ public final class ModelosDetallados {
                     new Vector3f(0f, 0f, 0.009f),
                     new Vector3f(0.0055f, 0.0055f, 0.010f),
                     "polimero", guante.mult(1.10f), 16f);
-            Node articulacion = new Node("ArticulacionDedo_" + i);
+            Node articulacion = new Node("DedoApoyoDistal_" + i);
             articulacion.setLocalTranslation(0f, 0f, 0.018f);
             articulacion.attachChild(caja(am, "FalangeDistal_" + i,
                     new Vector3f(0f, 0f, 0.006f),
