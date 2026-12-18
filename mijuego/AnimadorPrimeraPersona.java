@@ -301,7 +301,9 @@ public class AnimadorPrimeraPersona {
         float torsion = estilo != null ? estilo[2] : 1f;
         float respuestaMuelle = estilo != null ? estilo[3] : 1f;
 
-        float acumulacion = (perfil.tipo == TIPO_SUBFUSIL_ESCOPETA || perfil.tipo == TIPO_RIFLE)
+        Arsenal.Arma armaDisparo = Arsenal.obtenerArma(indiceArmaActual);
+        boolean automatica = armaDisparo != null && armaDisparo.automatica;
+        float acumulacion = automatica
                 ? 1f + Math.min(rachaDisparos - 1, 5) * 0.055f : 1f;
         float escala = perfil.retroceso * fuerza * elevacion * acumulacion;
         retrocesoTraslacion = Math.min(0.22f, retrocesoTraslacion + 0.046f * escala);
@@ -476,12 +478,38 @@ public class AnimadorPrimeraPersona {
         float drawRoll = 0.10f * FastMath.sin(drawP * FastMath.PI) * draw;
 
         float reload = recargando ? clamp01(ratioRecarga) : 0f;
-        float reloadIn = smooth(tramo(reload, 0.03f, 0.22f));
-        float reloadOut = 1f - smooth(tramo(reload, 0.76f, 0.98f));
+        boolean recargaEscopeta = Arsenal.esEscopeta(indiceArmaActual);
+        float reloadIn = smooth(tramo(reload, 0.025f, 0.18f));
+        float reloadOut = 1f - smooth(tramo(reload, 0.78f, 0.99f));
         float reloadBody = reloadIn * reloadOut;
-        float extraer = campana(reload, 0.12f, 0.40f);
-        float insertar = campana(reload, 0.40f, 0.72f);
-        float accionar = campana(reload, 0.70f, 0.94f);
+        float extraer;
+        float insertar;
+        float accionar;
+
+        if (recargaEscopeta) {
+            // Las escopetas se alimentan por cartuchos: la mano vuelve al
+            // guardamanos en pulsos repetidos, no en un único cambio de cargador.
+            float faseCartuchos = tramo(reload, 0.20f, 0.88f);
+            float pulsoCartucho = FastMath.max(0f,
+                    FastMath.sin(faseCartuchos * FastMath.PI * 6f));
+            float envolventeCartuchos = campana(reload, 0.18f, 0.92f);
+            extraer = 0f;
+            insertar = pulsoCartucho * envolventeCartuchos;
+            accionar = campana(reload, 0.84f, 0.99f);
+        } else if (perfil.tipo == TIPO_SNIPER) {
+            // Francotirador: manipulación más pausada y cierre final marcado.
+            extraer = campana(reload, 0.10f, 0.34f);
+            insertar = campana(reload, 0.36f, 0.66f);
+            accionar = campana(reload, 0.68f, 0.98f);
+        } else if (perfil.tipo == TIPO_PISTOLA) {
+            extraer = campana(reload, 0.16f, 0.39f);
+            insertar = campana(reload, 0.42f, 0.70f);
+            accionar = campana(reload, 0.72f, 0.92f);
+        } else {
+            extraer = campana(reload, 0.11f, 0.37f);
+            insertar = campana(reload, 0.39f, 0.69f);
+            accionar = campana(reload, 0.70f, 0.95f);
+        }
 
         float baseX = mezclar(-0.205f, -0.012f, factorApuntado);
         float baseY = mezclar(-0.118f, -0.058f, factorApuntado);
