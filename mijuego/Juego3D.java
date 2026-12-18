@@ -3141,6 +3141,7 @@ public class Juego3D extends SimpleApplication implements ActionListener, Analog
 
     @Override
     public void simpleUpdate(float tpf) {
+        animadorRemotos.actualizarRemotos(tpf);
         if (gestorEfectos != null) {
             gestorEfectos.actualizar(tpf);
         }
@@ -3668,8 +3669,7 @@ public class Juego3D extends SimpleApplication implements ActionListener, Analog
                         mundoDisparable.attachChild(nodoRemoto);
                         otrosJugadores.put(msg.idJugador, nodoRemoto);
                     }
-                    animadorRemotos.actualizarEntidad(
-                            0.05f,
+                    animadorRemotos.recibirEstadoRemoto(
                             "Jugador_" + msg.idJugador,
                             nodoRemoto,
                             new Vector3f(msg.x, msg.y - 1.36f, msg.z),
