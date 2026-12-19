@@ -147,10 +147,10 @@ public class MenuPrincipalUI {
     private int[] modosSalas = new int[0];
     private boolean[] enCursoSalas = new boolean[0];
 
-    private static final ColorRGBA COL_VELO_FONDO = new ColorRGBA(0.02f, 0.04f, 0.07f, 0.72f);
-    private static final ColorRGBA COL_PANEL_BASE = new ColorRGBA(0.05f, 0.08f, 0.14f, 0.88f);
-    private static final ColorRGBA COL_TARJETA = new ColorRGBA(0.09f, 0.13f, 0.21f, 0.90f);
-    private static final ColorRGBA COL_TARJETA_HOVER = new ColorRGBA(0.15f, 0.22f, 0.35f, 0.97f);
+    private static final ColorRGBA COL_VELO_FONDO = new ColorRGBA(0.012f, 0.022f, 0.040f, 0.82f);
+    private static final ColorRGBA COL_PANEL_BASE = new ColorRGBA(0.035f, 0.055f, 0.090f, 0.94f);
+    private static final ColorRGBA COL_TARJETA = new ColorRGBA(0.065f, 0.095f, 0.145f, 0.96f);
+    private static final ColorRGBA COL_TARJETA_HOVER = new ColorRGBA(0.105f, 0.165f, 0.235f, 0.99f);
     private static final ColorRGBA COL_TARJETA_ACTIVA = new ColorRGBA(0.12f, 0.27f, 0.36f, 0.96f);
     private static final ColorRGBA COL_BLOQUEADO = new ColorRGBA(0.06f, 0.07f, 0.10f, 0.75f);
     private static final ColorRGBA COL_CIAN = new ColorRGBA(0.18f, 0.84f, 1.00f, 1f);
@@ -431,6 +431,9 @@ public class MenuPrincipalUI {
         float h = settings != null ? settings.getHeight() : 720f;
 
         nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "VeloPanorama", 0f, 0f, w, h, 0f, COL_VELO_FONDO));
+        // Rail lateral y linea superior unifican visualmente las distintas pantallas.
+        nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "UIRailLeft", 0f, 58f, 3f, Math.max(0f, h - 116f), 0.8f, COL_CIAN.clone()));
+        nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "UIRailTop", 0f, h - 58f, w, 2f, 0.9f, new ColorRGBA(0.22f, 0.42f, 0.58f, 0.78f)));
         construirBarraSuperiorCS(w, h);
 
         if (pantallaActual == PantallaMenu.EQUIPAMIENTO) {
@@ -469,8 +472,10 @@ public class MenuPrincipalUI {
 
         nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "TopBarCS", 0f, y, w, topH, 1f, COL_PANEL_BASE));
         nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "TopBarLinea", 0f, y, w, 2f, 1.2f, COL_CIAN));
+        nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "BrandMarker", 18f, y + 15f, 4f, 26f, 1.5f, COL_NARANJA));
+        nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "BrandUnderline", 27f, y + 10f, 150f, 2f, 1.5f, new ColorRGBA(0.20f, 0.58f, 0.74f, 0.85f)));
 
-        agregarTexto("TACTICAL STRIKE 3D", 20f, y + 38f, 1.05f, COL_NARANJA);
+        agregarTexto("TACTICAL STRIKE 3D", 30f, y + 38f, 1.05f, ColorRGBA.White);
 
         float tabW = 104f;
         float tabH = 34f;
@@ -554,6 +559,8 @@ public class MenuPrincipalUI {
 
             Geometry card = DibujosTacticosUI.crearRect(assetManager, "MapaCard_" + idx, cx, cy, cardW, cardH, 1.3f, cFondo);
             nodoDinamico.attachChild(card);
+            DibujosTacticosUI.dibujarMarcoEsquinas(nodoDinamico, assetManager, cx, cy, cardW, cardH,
+                    1.35f, 10f, elegido ? 2.2f : 1.1f, elegido ? COL_CIAN.clone() : new ColorRGBA(0.28f, 0.39f, 0.52f, 0.72f));
 
             // Zona superior de la tarjeta con el emblema/símbolo dibujado del mapa
             float emblemAreaH = Math.max(38f, cardH * 0.56f);
