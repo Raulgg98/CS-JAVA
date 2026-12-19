@@ -452,8 +452,16 @@ public final class ModelosDetallados {
         ColorRGBA acento = (colorAcento != null) ? colorAcento : new ColorRGBA(0.85f, 0.55f, 0.18f, 1f);
 
         if (indiceArma == ConstantesJuego.INDICE_CUCHILLO) {
-            arma.attachChild(caja(am, "MangoCuch3P", new Vector3f(0f, 0f, 0.02f), new Vector3f(0.015f, 0.018f, 0.065f), "polimero", metal, 20f));
-            arma.attachChild(caja(am, "HojaCuch3P", new Vector3f(0f, 0.008f, 0.14f), new Vector3f(0.005f, 0.016f, 0.085f), "metal", acero, 42f));
+            arma.attachChild(caja(am,"NucleoMangoCuch3P",new Vector3f(0f,-0.002f,0.018f),new Vector3f(0.014f,0.018f,0.064f),"polimero",metal,24f));
+            arma.attachChild(caja(am,"CachaCuch3P_A",new Vector3f(-0.011f,-0.002f,0.018f),new Vector3f(0.004f,0.015f,0.055f),"polimero",new ColorRGBA(0.10f,0.12f,0.15f,1f),26f));
+            arma.attachChild(caja(am,"CachaCuch3P_B",new Vector3f(0.011f,-0.002f,0.018f),new Vector3f(0.004f,0.015f,0.055f),"polimero",new ColorRGBA(0.10f,0.12f,0.15f,1f),26f));
+            arma.attachChild(caja(am,"PomoCuch3P",new Vector3f(0f,-0.002f,-0.050f),new Vector3f(0.015f,0.019f,0.006f),"metal",acero,40f));
+            arma.attachChild(caja(am,"GuardaCuch3P",new Vector3f(0f,0.002f,0.082f),new Vector3f(0.023f,0.024f,0.009f),"metal",acento,40f));
+            Vector2f[] perfil = {new Vector2f(0.080f,-0.020f),new Vector2f(0.205f,-0.014f),new Vector2f(0.265f,0.004f),new Vector2f(0.225f,0.014f),new Vector2f(0.080f,0.008f)};
+            arma.attachChild(extruirPerfilZY(am,"HojaPerfilCuch3P",perfil,0.004f,"metal",acero,42f));
+            arma.attachChild(caja(am,"VaceoCuch3P",new Vector3f(0f,0.010f,0.165f),new Vector3f(0.0025f,0.002f,0.060f),"metal",metal,36f));
+            arma.attachChild(caja(am,"FiloCuch3P",new Vector3f(0.006f,0.010f,0.174f),new Vector3f(0.0018f,0.0018f,0.065f),"metal",new ColorRGBA(0.86f,0.90f,0.96f,1f),48f));
+            for(int i=0;i<3;i++) arma.attachChild(caja(am,"SurcoMangoCuch3P_"+i,new Vector3f(0f,0.017f,-0.010f+i*0.025f),new Vector3f(0.010f,0.0018f,0.003f),"metal",acero,30f));
             return arma;
         }
 
@@ -991,49 +999,51 @@ public final class ModelosDetallados {
     private static void construirCuchillo(
             AssetManager am, Node root, int tipoCuchillo,
             PaletaSkin paleta, ColorRGBA metal, ColorRGBA acero, ColorRGBA polimero, ColorRGBA guante) {
+        int tipo = Math.max(0, Math.min(3, tipoCuchillo));
+        ColorRGBA acabadoHoja = tipo == 0 ? acero : paleta.primario;
+        ColorRGBA brillo = paleta.detalleBrillante != null ? paleta.detalleBrillante : ColorRGBA.White;
+        ColorRGBA goma = new ColorRGBA(0.075f, 0.085f, 0.10f, 1f);
 
-        ColorRGBA filo = tipoCuchillo == 0 ? acero : paleta.primario;
-        if (tipoCuchillo == 3) {
-            root.attachChild(caja(am, "MangoMariposaA", new Vector3f(-0.009f, -0.016f, 0.012f), new Vector3f(0.0055f, 0.014f, 0.058f), "metal", paleta.acento, 34f));
-            root.attachChild(caja(am, "MangoMariposaB", new Vector3f( 0.009f, -0.016f, 0.012f), new Vector3f(0.0055f, 0.014f, 0.058f), "polimero", polimero, 22f));
+        // Empunadura con cachas, ranuras y tornilleria.
+        if (tipo == 3) {
+            root.attachChild(caja(am, "MangoMariposaA", new Vector3f(-0.010f,-0.016f,0.012f), new Vector3f(0.006f,0.015f,0.060f), "metal", paleta.acento, 38f));
+            root.attachChild(caja(am, "MangoMariposaB", new Vector3f(0.010f,-0.016f,0.012f), new Vector3f(0.006f,0.015f,0.060f), "polimero", polimero, 24f));
+            root.attachChild(caja(am, "EjeMariposa", new Vector3f(0f,-0.016f,0.012f), new Vector3f(0.004f,0.018f,0.012f), "metal", acero, 42f));
         } else {
-            root.attachChild(caja(am, "MangoCuchillo", new Vector3f(0f, -0.016f, 0.012f), new Vector3f(0.012f, 0.016f, 0.056f), "polimero", polimero, 18f));
-            root.attachChild(caja(am, "PomoCuchillo", new Vector3f(0f, -0.016f, -0.046f), new Vector3f(0.013f, 0.017f, 0.005f), "metal", acero, 34f));
+            root.attachChild(caja(am, "NucleoEmpunadura", new Vector3f(0f,-0.016f,0.012f), new Vector3f(0.0125f,0.016f,0.058f), "polimero", goma, 20f));
+            root.attachChild(caja(am, "CachaIzquierda", new Vector3f(-0.010f,-0.016f,0.012f), new Vector3f(0.0045f,0.014f,0.052f), "polimero", tipo == 2 ? paleta.acento : polimero, 26f));
+            root.attachChild(caja(am, "CachaDerecha", new Vector3f(0.010f,-0.016f,0.012f), new Vector3f(0.0045f,0.014f,0.052f), "polimero", polimero, 26f));
+            root.attachChild(caja(am, "PomoCuchillo", new Vector3f(0f,-0.016f,-0.047f), new Vector3f(0.014f,0.018f,0.006f), "metal", acero, 40f));
+            for (int i=0;i<3;i++) root.attachChild(caja(am,"RanuraAgarre_"+i,new Vector3f(0f,-0.0005f,-0.018f+i*0.026f),new Vector3f(0.0105f,0.0014f,0.0032f),"metal",metal,18f));
+            root.attachChild(cilindroZ(am,"RemacheCachaA",new Vector3f(-0.0148f,-0.016f,0.012f),0.0032f,0.003f,"metal",acero,42f));
+            root.attachChild(cilindroZ(am,"RemacheCachaB",new Vector3f(0.0148f,-0.016f,0.012f),0.0032f,0.003f,"metal",acero,42f));
         }
-        root.attachChild(caja(am, "GuardaCuchillo", new Vector3f(0f, -0.014f, 0.072f), new Vector3f(0.018f, 0.024f, 0.008f), "metal", paleta.acento, paleta.shininess));
+        root.attachChild(caja(am,"GuardaCuchillo",new Vector3f(0f,-0.014f,0.073f),new Vector3f(0.021f,0.023f,0.008f),"metal",paleta.acento,paleta.shininess));
+        root.attachChild(caja(am,"RefuerzoGuarda",new Vector3f(0f,-0.014f,0.080f),new Vector3f(0.010f,0.006f,0.004f),"metal",acero,44f));
 
         Node hoja = new Node("CuchilloHoja");
-        if (tipoCuchillo == 2) {
-            root.attachChild(cilindroZ(am, "AnilloKarambit", new Vector3f(0f, -0.018f, -0.056f), 0.014f, 0.006f, "metal", paleta.acento, 36f));
-            Vector2f[] karambit = new Vector2f[] {
-                new Vector2f(0.078f, -0.016f),
-                new Vector2f(0.115f, -0.004f),
-                new Vector2f(0.148f, 0.018f),
-                new Vector2f(0.172f, 0.048f),
-                new Vector2f(0.156f, 0.054f),
-                new Vector2f(0.130f, 0.026f),
-                new Vector2f(0.104f, 0.006f),
-                new Vector2f(0.078f, -0.002f)
-            };
-            hoja.attachChild(extruirPerfilZY(am, "MallaKarambit", karambit, 0.003f, "metal", filo, paleta.shininess));
+        if (tipo == 2) {
+            // Karambit curvo con anillo reforzado.
+            root.attachChild(cilindroZ(am,"AnilloKarambit",new Vector3f(0f,-0.018f,-0.058f),0.016f,0.007f,"metal",paleta.acento,40f));
+            root.attachChild(cilindroZ(am,"RefuerzoAnilloKarambit",new Vector3f(0f,-0.018f,-0.058f),0.010f,0.008f,"metal",acero,42f));
+            Vector2f[] curva = {new Vector2f(0.078f,-0.016f),new Vector2f(0.112f,-0.006f),new Vector2f(0.145f,0.012f),new Vector2f(0.171f,0.040f),new Vector2f(0.174f,0.058f),new Vector2f(0.155f,0.060f),new Vector2f(0.132f,0.035f),new Vector2f(0.105f,0.014f),new Vector2f(0.078f,0.002f)};
+            hoja.attachChild(extruirPerfilZY(am,"MallaKarambit",curva,0.0045f,"metal",acabadoHoja,paleta.shininess));
+            hoja.attachChild(caja(am,"FiloKarambit",new Vector3f(0f,0.010f,0.125f),new Vector3f(0.0022f,0.0018f,0.040f),"metal",brillo,48f));
         } else {
-            Vector2f[] daga = new Vector2f[] {
-                new Vector2f(0.078f, -0.020f),
-                new Vector2f(0.220f, -0.012f),
-                new Vector2f(0.258f, -0.002f),
-                new Vector2f(0.215f, 0.007f),
-                new Vector2f(0.078f, 0.006f)
-            };
-            hoja.attachChild(extruirPerfilZY(am, "MallaHoja", daga, 0.003f, "metal", filo, paleta.shininess));
-            if (tipoCuchillo == 1) {
-                for (int d = 0; d < 5; d++) {
-                    hoja.attachChild(caja(am, "DienteM9_" + d, new Vector3f(0f, 0.009f, 0.095f + d * 0.022f),
-                            new Vector3f(0.0028f, 0.0035f, 0.005f), "metal", acero, 38f));
-                }
+            Vector2f[] perfil;
+            if (tipo == 1) perfil = new Vector2f[]{new Vector2f(0.078f,-0.020f),new Vector2f(0.220f,-0.014f),new Vector2f(0.265f,0.004f),new Vector2f(0.236f,0.010f),new Vector2f(0.078f,0.008f)};
+            else if (tipo == 3) perfil = new Vector2f[]{new Vector2f(0.078f,-0.018f),new Vector2f(0.190f,-0.014f),new Vector2f(0.260f,0f),new Vector2f(0.228f,0.010f),new Vector2f(0.078f,0.008f)};
+            else perfil = new Vector2f[]{new Vector2f(0.078f,-0.020f),new Vector2f(0.185f,-0.018f),new Vector2f(0.238f,-0.006f),new Vector2f(0.264f,0.006f),new Vector2f(0.224f,0.012f),new Vector2f(0.078f,0.008f)};
+            hoja.attachChild(extruirPerfilZY(am,"MallaHoja",perfil,0.0045f,"metal",acabadoHoja,paleta.shininess));
+            hoja.attachChild(caja(am,"VaceoCentralHoja",new Vector3f(0f,0.0105f,0.166f),new Vector3f(0.0024f,0.0018f,tipo==1?0.072f:0.060f),"metal",metal,36f));
+            hoja.attachChild(caja(am,"FiloPulidoHoja",new Vector3f(0.006f,0.010f,0.174f),new Vector3f(0.0018f,0.0018f,0.067f),"metal",brillo,48f));
+            if (tipo == 1) {
+                for (int d=0;d<6;d++) hoja.attachChild(caja(am,"DienteM9_"+d,new Vector3f(0f,0.010f,0.095f+d*0.019f),new Vector3f(0.0032f,0.004f,0.0055f),"metal",acero,40f));
+                hoja.attachChild(caja(am,"GuiaM9",new Vector3f(0f,0.012f,0.228f),new Vector3f(0.003f,0.002f,0.020f),"metal",paleta.acento,42f));
             }
         }
         root.attachChild(hoja);
-        adjuntarMano(am, root, new Vector3f(0.008f, -0.030f, 0.010f), new Vector3f(0.25f, -0.2f, -0.3f), guante);
+        adjuntarMano(am,root,new Vector3f(0.008f,-0.030f,0.010f),new Vector3f(0.25f,-0.2f,-0.3f),guante);
     }
 
     private static void construirGranada(AssetManager am, Node root, int tipo, ColorRGBA metal, ColorRGBA polimero, ColorRGBA guante) {

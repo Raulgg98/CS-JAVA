@@ -98,9 +98,9 @@ public class TiendaUI {
     private boolean tieneZeus = false;
     private int bonusDerrotaSiguiente = GestorRondas.RECOMPENSA_DERROTA_RONDA;
 
-    private static final ColorRGBA COL_PANEL_BG = new ColorRGBA(0.05f, 0.06f, 0.08f, 0.92f);
-    private static final ColorRGBA COL_HEADER_BG = new ColorRGBA(0.08f, 0.10f, 0.13f, 0.97f);
-    private static final ColorRGBA COL_FOOTER_BG = new ColorRGBA(0.07f, 0.08f, 0.11f, 0.95f);
+    private static final ColorRGBA COL_PANEL_BG = new ColorRGBA(0.025f, 0.038f, 0.060f, 0.97f);
+    private static final ColorRGBA COL_HEADER_BG = new ColorRGBA(0.075f, 0.105f, 0.150f, 0.99f);
+    private static final ColorRGBA COL_FOOTER_BG = new ColorRGBA(0.045f, 0.065f, 0.095f, 0.98f);
     private static final ColorRGBA COL_SLOT_DISPONIBLE = new ColorRGBA(0.11f, 0.13f, 0.17f, 0.92f);
     private static final ColorRGBA COL_SLOT_HOVER = new ColorRGBA(0.20f, 0.24f, 0.30f, 0.99f);
     private static final ColorRGBA COL_SLOT_EQUIPADA = new ColorRGBA(0.14f, 0.27f, 0.22f, 0.96f);
@@ -292,7 +292,9 @@ public class TiendaUI {
         String bandoLabel = esTerrorista() ? "TERRORISTS" : "COUNTER-TERRORISTS";
 
         nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ShopBg", px, py, panelW, panelH, 1f, COL_PANEL_BG));
-        DibujosTacticosUI.dibujarMarcoEsquinas(nodoDinamico, assetManager, px, py, panelW, panelH, 1.5f, 14f, 1.5f, acento.mult(0.85f));
+        nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ShopTeamRail", px, py, 4f, panelH, 1.4f, acento.clone()));
+        nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ShopTopAccent", px + 8f, py + panelH - 3f, panelW - 16f, 2f, 1.6f, acento.mult(0.82f)));
+        DibujosTacticosUI.dibujarMarcoEsquinas(nodoDinamico, assetManager, px, py, panelW, panelH, 1.5f, 14f, 1.8f, acento);
 
         float topBarH = 34f;
         float topBarY = py + panelH - topBarH;
@@ -337,6 +339,8 @@ public class TiendaUI {
             boolean esColActiva = (c + 1) == columnaActivaAtajo;
             ColorRGBA hdrBg = esColActiva ? new ColorRGBA(0.15f, 0.19f, 0.25f, 0.97f) : new ColorRGBA(0.10f, 0.11f, 0.14f, 0.88f);
             nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ColHdr_" + c, cx, colHeaderY, colW, colHeaderH, 1.3f, hdrBg));
+            nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ColHdrLine_" + c, cx, colHeaderY, colW, 1.5f, 1.4f,
+                    esColActiva ? acento.clone() : new ColorRGBA(0.22f, 0.31f, 0.42f, 0.72f)));
             if (esColActiva) {
                 nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ColLine_" + c, cx, colHeaderY, colW, 2f, 1.4f, acento));
             }
