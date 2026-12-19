@@ -84,6 +84,10 @@ public class MapaAlmacen extends MapaBase {
         crearBloqueRect(am, "B_Trinchera", -34f, -30f, 34f, 46f, 0f, 1.15f, COL_HORMIGON, 1);
         crearSacosArena(am, "Gotera_Sacos", new Vector3f(-8f, 0f, 20f), 0.25f, COL_HORMIGON);
 
+        // Detalle arquitectonico industrial: nervaduras, paneles y ventilacion.
+        // Son elementos decorativos sin colision para no alterar rutas ni coberturas.
+        decorarFachadaIndustrial(am);
+
         // Barriles y luminarias
         crearBarril(am, "Alm_BarrilA", new Vector3f(-20f, 0f, -25f), COL_ROJO_CONT, COL_OCRE_TORO);
         crearBarril(am, "Alm_BarrilB", new Vector3f( 12f, 0f,  42f), COL_VERDE_CONT, COL_OCRE_TORO);
@@ -177,6 +181,64 @@ public class MapaAlmacen extends MapaBase {
         puntosDefensaB.add(new Vector3f(-40f, 4.1f, 22f));
         puntosDefensaMid.add(new Vector3f(-14f, 1.5f, 4f));
         puntosDefensaMid.add(new Vector3f( 10f, 1.5f, 8f));
+    }
+
+    /**
+     * Añade lectura visual de nave industrial a la fachada este de Cache.
+     * Todas las piezas se alojan en nodoDecor: no modifican colisiones,
+     * navegacion, lineas de tiro ni dimensiones del mapa.
+     */
+    private void decorarFachadaIndustrial(AssetManager am) {
+        ColorRGBA acero = new ColorRGBA(0.13f, 0.17f, 0.21f, 1f);
+        ColorRGBA aceroClaro = new ColorRGBA(0.31f, 0.37f, 0.41f, 1f);
+        ColorRGBA sombra = new ColorRGBA(0.055f, 0.075f, 0.09f, 1f);
+
+        // Nervaduras verticales sobre la cara interior del muro este.
+        float[] posicionesZ = {-45f, -32f, -19f, -6f, 7f, 20f, 33f, 46f};
+        for (int i = 0; i < posicionesZ.length; i++) {
+            float z = posicionesZ[i];
+            adjuntarDecor(crearBloqueTexturizado(am, "Alm_Fachada_Nervadura_" + i,
+                    new Vector3f(57.96f, 3.05f, z),
+                    new Vector3f(0.055f, 2.85f, 0.16f), acero, 5, 28f));
+            // Cabezas de fijacion discretas: rompen la repeticion de paneles planos.
+            adjuntarDecor(crearBaliza(am, "Alm_Fachada_Fijacion_" + i,
+                    new Vector3f(57.90f, 5.72f, z),
+                    new Vector3f(0.025f, 0.045f, 0.045f), aceroClaro));
+        }
+
+        // Tres cajas de ventilacion con marco y lamas horizontales.
+        float[] centrosVentilacion = {-30f, 0f, 30f};
+        for (int i = 0; i < centrosVentilacion.length; i++) {
+            float z = centrosVentilacion[i];
+            adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_Hueco",
+                    new Vector3f(57.91f, 4.25f, z),
+                    new Vector3f(0.035f, 0.62f, 1.18f), sombra, 2, 8f));
+
+            // Marco superior e inferior.
+            adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_MarcoSup",
+                    new Vector3f(57.86f, 4.91f, z),
+                    new Vector3f(0.075f, 0.075f, 1.30f), aceroClaro, 5, 24f));
+            adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_MarcoInf",
+                    new Vector3f(57.86f, 3.59f, z),
+                    new Vector3f(0.075f, 0.075f, 1.30f), aceroClaro, 5, 24f));
+
+            for (int lama = 0; lama < 5; lama++) {
+                float y = 3.82f + lama * 0.20f;
+                adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_Lama_" + lama,
+                        new Vector3f(57.82f, y, z),
+                        new Vector3f(0.045f, 0.035f, 1.08f), acero, 5, 20f));
+            }
+        }
+
+        // Zocalo metalico continuo que remata la base de la fachada.
+        adjuntarDecor(crearBloqueTexturizado(am, "Alm_Fachada_ZocaloMetal",
+                new Vector3f(57.94f, 0.34f, 0f),
+                new Vector3f(0.07f, 0.30f, 51.4f), acero, 5, 22f));
+
+        // Banda de identificacion industrial en altura, sin texto ni recursos externos.
+        adjuntarDecor(crearBloqueTexturizado(am, "Alm_Fachada_Banda",
+                new Vector3f(57.94f, 5.92f, 0f),
+                new Vector3f(0.07f, 0.10f, 51.4f), COL_CORNISA, 2, 18f));
     }
 
     private void muro(AssetManager am, String nombre, float x1, float x2, float z1, float z2, float yTop) {
