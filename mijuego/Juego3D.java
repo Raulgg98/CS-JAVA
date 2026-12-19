@@ -2706,8 +2706,17 @@ public class Juego3D extends SimpleApplication implements ActionListener, Analog
             animadorArma.registrarDisparo(a.retroceso);
         }
 
-        tiempoFogonazo = 0.05f;
-        fogonazoArma.setCullHint(Spatial.CullHint.Inherit);
+        tiempoFogonazo = 0.065f;
+        Spatial grupoFogonazo = fogonazoArma.getParent();
+        if (grupoFogonazo != null) {
+            grupoFogonazo.setCullHint(Spatial.CullHint.Inherit);
+            float escalaFlash = 0.92f + ThreadLocalRandom.current().nextFloat() * 0.34f;
+            grupoFogonazo.setLocalScale(escalaFlash);
+            grupoFogonazo.setLocalRotation(new Quaternion().fromAngleAxis(
+                    ThreadLocalRandom.current().nextFloat() * FastMath.TWO_PI, Vector3f.UNIT_Z));
+        } else {
+            fogonazoArma.setCullHint(Spatial.CullHint.Inherit);
+        }
         actualizarMunicionHUD();
 
         for (Bot b : listaBots) {
@@ -3457,8 +3466,17 @@ public class Juego3D extends SimpleApplication implements ActionListener, Analog
 
         if (tiempoFogonazo > 0f) {
             tiempoFogonazo -= tpf;
+            Spatial grupoFogonazo = fogonazoArma.getParent();
             if (tiempoFogonazo <= 0f) {
-                fogonazoArma.setCullHint(Spatial.CullHint.Always);
+                if (grupoFogonazo != null) {
+                    grupoFogonazo.setCullHint(Spatial.CullHint.Always);
+                } else {
+                    fogonazoArma.setCullHint(Spatial.CullHint.Always);
+                }
+            } else if (grupoFogonazo != null) {
+                float vidaFlash = FastMath.clamp(tiempoFogonazo / 0.065f, 0f, 1f);
+                float escalaFlash = 0.72f + vidaFlash * 0.52f;
+                grupoFogonazo.setLocalScale(escalaFlash);
             }
         }
 

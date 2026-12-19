@@ -2,6 +2,7 @@ package com.mijuego;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.material.Material;
+import com.jme3.material.RenderState;
 import com.jme3.math.ColorRGBA;
 import com.jme3.math.FastMath;
 import com.jme3.math.Quaternion;
@@ -1071,10 +1072,45 @@ public final class ModelosDetallados {
     }
 
     private static void colocarFogonazo(Node root, Geometry fogonazo, Vector3f pos) {
-        if (fogonazo != null) {
-            fogonazo.setLocalTranslation(pos);
-            root.attachChild(fogonazo);
+        if (fogonazo == null) {
+            return;
         }
+
+        // Un unico nodo permite activar, escalar y ocultar todo el fogonazo a la vez.
+        Node grupo = new Node("GrupoFogonazoArma");
+        fogonazo.setLocalTranslation(pos);
+        fogonazo.setLocalScale(0.78f, 0.78f, 1.35f);
+        fogonazo.setCullHint(Spatial.CullHint.Inherit);
+        grupo.attachChild(fogonazo);
+
+        // Halo naranja de baja opacidad para dar volumen sin luces dinamicas costosas.
+        Sphere mallaHalo = new Sphere(6, 10, 0.072f);
+        Geometry halo = new Geometry("HaloFogonazo", mallaHalo);
+        Material matHalo = fogonazo.getMaterial().clone();
+        matHalo.setColor("Color", new ColorRGBA(1.0f, 0.34f, 0.055f, 0.66f));
+        matHalo.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Alpha);
+        matHalo.getAdditionalRenderState().setDepthWrite(false);
+        halo.setMaterial(matHalo);
+        halo.setQueueBucket(RenderQueue.Bucket.Transparent);
+        halo.setLocalTranslation(pos);
+        halo.setLocalScale(1.12f, 1.02f, 1.85f);
+        grupo.attachChild(halo);
+
+        // Nucleo amarillo corto y brillante, alineado con el eje del cañon.
+        Sphere mallaNucleo = new Sphere(5, 8, 0.045f);
+        Geometry nucleo = new Geometry("NucleoFogonazo", mallaNucleo);
+        Material matNucleo = fogonazo.getMaterial().clone();
+        matNucleo.setColor("Color", new ColorRGBA(1.0f, 0.91f, 0.48f, 0.88f));
+        matNucleo.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Alpha);
+        matNucleo.getAdditionalRenderState().setDepthWrite(false);
+        nucleo.setMaterial(matNucleo);
+        nucleo.setQueueBucket(RenderQueue.Bucket.Transparent);
+        nucleo.setLocalTranslation(pos);
+        nucleo.setLocalScale(0.62f, 0.62f, 1.48f);
+        grupo.attachChild(nucleo);
+
+        grupo.setCullHint(Spatial.CullHint.Always);
+        root.attachChild(grupo);
     }
 
     private static void anclarEmpunadura(AssetManager am, Node root, String nombre, Vector3f pos, float semiAlto, float inclinacionX, ColorRGBA color) {

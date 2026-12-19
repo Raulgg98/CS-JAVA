@@ -64,6 +64,8 @@ public class GestorEfectosYCadaveres {
     private static final Sphere MALLA_SANGRE_HS = new Sphere(10, 12, 0.062f);
     private static final Box MALLA_CHISPA = new Box(0.018f, 0.018f, 0.036f);
     private static final Cylinder MALLA_CASQUILLO = new Cylinder(12, 16, 0.0085f, 0.034f, true);
+    private static final Cylinder MALLA_ARO_CASQUILLO = new Cylinder(12, 16, 0.0102f, 0.004f, true);
+    private static final Cylinder MALLA_CEBADOR_CASQUILLO = new Cylinder(10, 12, 0.0058f, 0.0022f, true);
     private static final Cylinder MALLA_CHARCO_SANGRE = new Cylinder(12, 22, 0.22f, 0.005f, true);
     private static final Sphere MALLA_FLASH_IMPACTO = new Sphere(8, 10, 0.075f);
     private static final int MAX_EFECTOS_ACTIVOS = 120;
@@ -313,8 +315,25 @@ public class GestorEfectosYCadaveres {
             return;
         }
         Material matLaton = obtenerMaterialUnshaded(new ColorRGBA(0.92f, 0.76f, 0.24f, 1f));
-        Geometry casquillo = new Geometry("Casquillo", MALLA_CASQUILLO);
-        casquillo.setMaterial(matLaton);
+        Material matAro = obtenerMaterialUnshaded(new ColorRGBA(0.70f, 0.49f, 0.13f, 1f));
+        Material matCebador = obtenerMaterialUnshaded(new ColorRGBA(0.42f, 0.34f, 0.20f, 1f));
+
+        // El casquillo es un conjunto rigido: cuerpo de laton, reborde y cebador.
+        Node casquillo = new Node("Casquillo");
+        Geometry cuerpo = new Geometry("CuerpoCasquillo", MALLA_CASQUILLO);
+        cuerpo.setMaterial(matLaton);
+        casquillo.attachChild(cuerpo);
+
+        Geometry reborde = new Geometry("RebordeCasquillo", MALLA_ARO_CASQUILLO);
+        reborde.setMaterial(matAro);
+        reborde.setLocalTranslation(0f, -0.0145f, 0f);
+        casquillo.attachChild(reborde);
+
+        Geometry cebador = new Geometry("CebadorCasquillo", MALLA_CEBADOR_CASQUILLO);
+        cebador.setMaterial(matCebador);
+        cebador.setLocalTranslation(0f, -0.0174f, 0f);
+        casquillo.attachChild(cebador);
+
         casquillo.setLocalTranslation(origen);
         casquillo.setLocalRotation(new Quaternion().fromAngles(
                 FastMath.nextRandomFloat() * FastMath.TWO_PI,
