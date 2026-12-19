@@ -1,0 +1,2 @@
+ip=cheerleader-autocad.tun.ply.gg
+puerto=57468
