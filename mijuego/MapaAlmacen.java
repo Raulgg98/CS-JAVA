@@ -211,21 +211,21 @@ public class MapaAlmacen extends MapaBase {
         for (int i = 0; i < centrosVentilacion.length; i++) {
             float z = centrosVentilacion[i];
             adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_Hueco",
-                    new Vector3f(57.91f, 4.25f, z),
+                    new Vector3f(57.96f, 4.25f, z),
                     new Vector3f(0.035f, 0.62f, 1.18f), sombra, 2, 8f));
 
             // Marco superior e inferior.
             adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_MarcoSup",
-                    new Vector3f(57.86f, 4.91f, z),
+                    new Vector3f(57.96f, 4.91f, z),
                     new Vector3f(0.075f, 0.075f, 1.30f), aceroClaro, 5, 24f));
             adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_MarcoInf",
-                    new Vector3f(57.86f, 3.59f, z),
+                    new Vector3f(57.96f, 3.59f, z),
                     new Vector3f(0.075f, 0.075f, 1.30f), aceroClaro, 5, 24f));
 
             for (int lama = 0; lama < 5; lama++) {
                 float y = 3.82f + lama * 0.20f;
                 adjuntarDecor(crearBloqueTexturizado(am, "Alm_Vent_" + i + "_Lama_" + lama,
-                        new Vector3f(57.82f, y, z),
+                        new Vector3f(57.96f, y, z),
                         new Vector3f(0.045f, 0.035f, 1.08f), acero, 5, 20f));
             }
         }
