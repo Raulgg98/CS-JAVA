@@ -112,8 +112,8 @@ public class InterfazHUD {
     private float alphaDano = 0f;
     private float alphaIndicadorDir = 0f;
 
-    private static final ColorRGBA COL_PANEL = new ColorRGBA(0.06f, 0.08f, 0.13f, 0.84f);
-    private static final ColorRGBA COL_BORDE = new ColorRGBA(0.22f, 0.30f, 0.42f, 0.90f);
+    private static final ColorRGBA COL_PANEL = new ColorRGBA(0.025f, 0.040f, 0.068f, 0.92f);
+    private static final ColorRGBA COL_BORDE = new ColorRGBA(0.18f, 0.34f, 0.48f, 0.96f);
     private static final ColorRGBA COL_CIAN = new ColorRGBA(0.18f, 0.82f, 1.00f, 1f);
     private static final ColorRGBA COL_NARANJA = new ColorRGBA(1.00f, 0.56f, 0.14f, 1f);
     private static final ColorRGBA COL_VERDE = new ColorRGBA(0.20f, 0.92f, 0.54f, 1f);
@@ -365,6 +365,10 @@ public class InterfazHUD {
         nodoVictoria.attachChild(DibujosTacticosUI.crearRect(assetManager, "BgVic", 0f, cy - 85f, w, 170f, 20f, new ColorRGBA(0.04f, 0.06f, 0.11f, 0.92f)));
         nodoVictoria.attachChild(DibujosTacticosUI.crearRect(assetManager, "LineVicTop", 0f, cy + 83f, w, 3f, 21f, COL_DORADO.clone()));
         nodoVictoria.attachChild(DibujosTacticosUI.crearRect(assetManager, "LineVicBot", 0f, cy - 85f, w, 3f, 21f, COL_DORADO.clone()));
+        nodoVictoria.attachChild(DibujosTacticosUI.crearRect(assetManager, "VicSideLeft", 0f, cy - 85f, 5f, 170f, 21.2f, COL_CIAN.clone()));
+        nodoVictoria.attachChild(DibujosTacticosUI.crearRect(assetManager, "VicSideRight", w - 5f, cy - 85f, 5f, 170f, 21.2f, COL_CIAN.clone()));
+        nodoVictoria.attachChild(DibujosTacticosUI.crearRect(assetManager, "VicCenterRule", w * 0.32f, cy - 30f, w * 0.36f, 1.5f, 21.1f, new ColorRGBA(0.32f, 0.42f, 0.54f, 0.78f)));
+        DibujosTacticosUI.dibujarMarcoEsquinas(nodoVictoria, assetManager, 0f, cy - 85f, w, 170f, 21.3f, 22f, 2f, COL_DORADO.clone());
         txtVictoriaTitulo = new BitmapText(guiFont);
         txtVictoriaTitulo.setSize(guiFont.getCharSet().getRenderedSize() * 2.1f);
         txtVictoriaTitulo.setLocalTranslation(cx, cy + 52f, 22f);
@@ -789,7 +793,9 @@ public class InterfazHUD {
         float tx = (w - tw) * 0.5f;
         float ty = (h - th) * 0.5f;
 
-        nodoContenidoTabla.attachChild(DibujosTacticosUI.crearRect(assetManager, "TabBg", tx, ty, tw, th, 15f, new ColorRGBA(0.05f, 0.07f, 0.12f, 0.94f)));
+        nodoContenidoTabla.attachChild(DibujosTacticosUI.crearRect(assetManager, "TabBg", tx, ty, tw, th, 15f, new ColorRGBA(0.025f, 0.040f, 0.068f, 0.97f)));
+        nodoContenidoTabla.attachChild(DibujosTacticosUI.crearRect(assetManager, "TabHeader", tx + 2f, ty + th - 42f, tw - 4f, 40f, 15.5f, new ColorRGBA(0.09f, 0.14f, 0.21f, 0.98f)));
+        nodoContenidoTabla.attachChild(DibujosTacticosUI.crearRect(assetManager, "TabHeaderAccent", tx + 2f, ty + th - 44f, tw - 4f, 2f, 16f, COL_CIAN.clone()));
         DibujosTacticosUI.dibujarMarcoEsquinas(nodoContenidoTabla, assetManager, tx, ty, tw, th, 16f, 18f, 2.5f, COL_DORADO.clone());
 
         int numRonda = leerIntRonda(gestorRondas, new String[]{"getNumeroRonda", "getRondaActual", "getRonda"}, 1);
