@@ -696,6 +696,7 @@ public class MenuPrincipalUI {
         float col3X = col2X + col2W + gap;
 
         nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "InvCol1Bg", col1X, botY, col1W, panelH, 1.2f, COL_PANEL_BASE));
+        DibujosTacticosUI.dibujarMarcoEsquinas(nodoDinamico, assetManager, col1X, botY, col1W, panelH, 1.3f, 12f, 1.5f, COL_CIAN.clone());
         agregarTexto("ARMA EN LOADOUT", col1X + 16f, topY - 16f, 0.96f, COL_CIAN);
 
         Arsenal.Arma armaSel = Arsenal.obtenerArma(armaInspeccionadaInv);
@@ -733,6 +734,7 @@ public class MenuPrincipalUI {
         }
 
         nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ColSkinsBg", col2X, botY, col2W, panelH, 1.2f, COL_PANEL_BASE));
+        DibujosTacticosUI.dibujarMarcoEsquinas(nodoDinamico, assetManager, col2X, botY, col2W, panelH, 1.3f, 12f, 1.5f, COL_CIAN.clone());
         agregarTexto("SKINS PARA " + recortarTexto(nomArma, 12), col2X + 16f, topY - 16f, 0.96f, COL_CIAN);
 
         int totalSkins = InventarioJugador.NOMBRES_SKINS.length;
@@ -754,6 +756,7 @@ public class MenuPrincipalUI {
         }
 
         nodoDinamico.attachChild(DibujosTacticosUI.crearRect(assetManager, "ColCuchBg", col3X, botY, col3W, panelH, 1.2f, COL_PANEL_BASE));
+        DibujosTacticosUI.dibujarMarcoEsquinas(nodoDinamico, assetManager, col3X, botY, col3W, panelH, 1.3f, 12f, 1.5f, COL_NARANJA.clone());
         agregarTexto("CUCHILLOS CS2", col3X + 16f, topY - 16f, 0.96f, COL_NARANJA);
 
         int totalCuch = InventarioJugador.NOMBRES_CUCHILLOS.length;
@@ -766,7 +769,10 @@ public class MenuPrincipalUI {
             String label = nombreCuchilloSeguro(c).toUpperCase()
                     + (equipado ? "  [EQUIPADO]" : (!desbloqueado ? "  [DORADO]" : ""));
 
-            agregarBotonVisual("SELEC_CUCHILLO_" + c, col3X + 14f, cy, col3W - 28f, fh,
+            nodoDinamico.attachChild(DibujosTacticosUI.dibujarCuchillo(assetManager,
+                    col3X + 28f, cy + fh * 0.52f, 30f, 2.4f,
+                    equipado ? COL_DORADO.clone() : new ColorRGBA(0.70f, 0.78f, 0.88f, 0.95f)));
+            agregarBotonVisual("SELEC_CUCHILLO_" + c, col3X + 48f, cy, col3W - 62f, fh,
                     label,
                     !desbloqueado ? COL_BLOQUEADO : (equipado ? COL_TARJETA_ACTIVA : COL_TARJETA),
                     !desbloqueado ? COL_BLOQUEADO : COL_TARJETA_HOVER,
