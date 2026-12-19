@@ -926,6 +926,10 @@ public class AnimadorPrimeraPersona {
         recYaw.impulso(lat * 0.48f);
         recRoll.impulso(-lat * 0.85f + (FastMath.nextRandomFloat() - 0.5f) * 0.45f * kRot);
 
+        // La muñeca acompaña el golpe y recupera la posicion con su propio resorte.
+        manoFuertePitch.impulso(-0.10f * kRot);
+        manoFuerteRoll.impulso(-lat * 0.10f);
+
         if (perfil.tieneCerrojo && !perfil.cicloAutomaticoTrasDisparo) {
             impulsoCorredera = 1.0f;
         }
